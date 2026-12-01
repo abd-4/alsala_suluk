@@ -36,7 +36,7 @@ const ahadith = [
   { text: "رِضَى الرَّبِّ فِي رِضَى الْوَالِدِ، وَسَخَطُ الرَّبِّ فِي سَخَطِ الْوَالِدِ", source: "رواه الترمذي وصححه الحاكم" },
   { text: "لاَ يَدْخُلُ الْجَنَّةَ قَاطِعٌ (أي: قاطع رحم)", source: "رواه البخاري ومسلم" },
   { text: "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيُكْرِمْ ضَيْفَهُ", source: "رواه البخاري ومسلم" },
-  { text: "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيُكْرِمْ جَارَهُ", source: "رواه مسلم" },
+  { text: "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآِرِ فَلْيُكْرِمْ جَارَهُ", source: "رواه مسلم" },
   { text: "مَا زَالَ جِبْرِيلُ يُوصِينِي بِالْجَارِ حَتَّى ظَنَنْتُ أَنَّهُ سَيُوَرِّثُهُ", source: "رواه البخاري ومسلم" },
   { text: "خَيْرُ الأَصْحَابِ عِنْدَ اللَّهِ خَيْرُهُمْ لِصَاحِبِهِ", source: "رواه الترمذي وصححه" },
   { text: "الْمَرْءُ مَعَ مَنْ أَحَبَّ", source: "رواه البخاري ومسلم" },
@@ -132,6 +132,109 @@ function formatTime12(timeStr) {
 // قائمة أيام الأسبوع باللغة العربية
 const daysArabic = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 
+// متغيرات الأذان ومراقبة المواقيت
+let adhanEnabled = false;
+let currentPrayerTimings = null;
+let lastPlayedKey = "";
+
+const adhanPrayers = [
+    { key: 'Fajr', label: 'الفجر' },
+    { key: 'Dhuhr', label: 'الظهر' },
+    { key: 'Asr', label: 'العصر' },
+    { key: 'Maghrib', label: 'المغرب' },
+    { key: 'Isha', label: 'العشاء' }
+];
+
+function normalizeHHMM(timeStr) {
+    if (!timeStr) return "";
+    const match = timeStr.match(/(\d{1,2}):(\d{2})/);
+    if (!match) return "";
+    const hh = String(parseInt(match[1], 10)).padStart(2, '0');
+    const mm = match[2];
+    return `${hh}:${mm}`;
+}
+
+async function requestMicrophonePermission() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return false;
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach(track => track.stop());
+    return true;
+}
+
+function updateAdhanUI(statusMessage) {
+    const btn = document.getElementById('adhan-toggle-btn');
+    const statusEl = document.getElementById('adhan-status');
+    if (btn) {
+        btn.classList.toggle('active', adhanEnabled);
+        btn.innerText = adhanEnabled ? '🔇 إيقاف الأذان التلقائي' : '🔊 تفعيل الأذان التلقائي';
+    }
+    if (statusEl && statusMessage) {
+        statusEl.innerText = statusMessage;
+    }
+}
+
+function playAdhanForPrayer(prayerLabel) {
+    const audioEl = document.getElementById('adhan-audio');
+    if (!audioEl) return;
+    audioEl.currentTime = 0;
+    audioEl.play().then(() => {
+        updateAdhanUI(`مفعل — يرفع الآن أذان ${prayerLabel}`);
+    }).catch((err) => {
+        console.error("تعذر تشغيل مقطع الأذان:", err);
+        updateAdhanUI(`مفعل — تعذر التشغيل التلقائي لأذان ${prayerLabel}`);
+    });
+}
+
+function checkPrayerAdhan() {
+    if (!adhanEnabled || !currentPrayerTimings) return;
+
+    const now = new Date();
+    const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const todayStamp = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+
+    for (const item of adhanPrayers) {
+        const prayerHHMM = normalizeHHMM(currentPrayerTimings[item.key]);
+        const playKey = `${todayStamp}-${item.key}-${nowHHMM}`;
+        if (prayerHHMM && prayerHHMM === nowHHMM && lastPlayedKey !== playKey) {
+            lastPlayedKey = playKey;
+            playAdhanForPrayer(item.label);
+            break;
+        }
+    }
+}
+
+function setupAdhanButton() {
+    const btn = document.getElementById('adhan-toggle-btn');
+    if (!btn) return;
+
+    btn.addEventListener('click', async function() {
+        if (!adhanEnabled) {
+            updateAdhanUI('جاري طلب إذن الميكروفون...');
+            try {
+                await requestMicrophonePermission();
+                adhanEnabled = true;
+                updateAdhanUI('مفعل — تم منح إذن الميكروفون وسيعمل عند المواقيت');
+                checkPrayerAdhan();
+            } catch (err) {
+                adhanEnabled = false;
+                updateAdhanUI('تم رفض إذن الميكروفون أو غير متاح');
+            }
+        } else {
+            adhanEnabled = false;
+            const audioEl = document.getElementById('adhan-audio');
+            if (audioEl) {
+                audioEl.pause();
+                audioEl.currentTime = 0;
+            }
+            updateAdhanUI('الأذان متوقف حالياً');
+        }
+    });
+
+    setInterval(checkPrayerAdhan, 15000);
+}
+
 // 4. جلب مواقيت الصلاة مع التعديل الدقيق (tune) للمطابقة مع المفكرة الرسمية
 async function fetchPrayerTimes() {
     const lat = 36.588789;
@@ -149,6 +252,7 @@ async function fetchPrayerTimes() {
         if (data.code === 200) {
             const timings = data.data.timings;
             const dateData = data.data.date;
+            currentPrayerTimings = timings;
 
             // تحديث التاريخ الميلادي والهجري
             document.getElementById('gregorian-date').innerText = dateData.gregorian.date.split('-').reverse().join(' - ');
@@ -167,6 +271,8 @@ async function fetchPrayerTimes() {
                 document.getElementById(ids[i]).innerText = formatted.time;
                 document.getElementById(`${ids[i]}-p`).innerText = formatted.period;
             });
+
+            checkPrayerAdhan();
         }
     } catch (error) {
         console.error("خطأ في جلب الأوقات:", error);
@@ -176,5 +282,6 @@ async function fetchPrayerTimes() {
 // تشغيل الدوال عند تحميل الصفحة
 window.onload = function() {
     setDailyHadith();
+    setupAdhanButton();
     fetchPrayerTimes();
 };
