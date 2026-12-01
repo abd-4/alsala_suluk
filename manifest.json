@@ -1,20 +1,27 @@
 {
-  "name": "البكالوريا مع عبدالقادر",
-  "short_name": "Abd _Bac",
-  "start_url": "/Quiz_Bac/",
+  "name": "مواقيت الصلاة - سلوك وريفها",
+  "short_name": "مواقيت الصلاة",
+  "description": "مواقيت الصلاة اليومية والحديث النبوي الشريف لمنطقة سلوك وريفها",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#d97706",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#d1c8b4",
+  "theme_color": "#233428",
   "icons": [
     {
-      "src": "/Quiz_Bac/images/icon-192.png",
+      "src": "https://cdn-icons-png.flaticon.com/512/2917/2917242.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/Quiz_Bac/images/icon-512.png",
+      "src": "https://cdn-icons-png.flaticon.com/512/2917/2917242.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
