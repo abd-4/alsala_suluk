@@ -3,6 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#233428">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="مواقيت الصلاة">
+    <link rel="manifest" href="manifest.json">
     <title>مواقيت الصلاة - سلوك وريفها</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@600;700;800&display=swap" rel="stylesheet">
@@ -36,6 +41,14 @@
             <!-- اسم اليوم -->
             <div class="day-badge">
                 <span id="current-day">--</span>
+            </div>
+
+            <!-- زر تفعيل الأذان عند مواقيت الصلاة -->
+            <div class="adhan-control">
+                <button type="button" id="adhan-toggle-btn" class="adhan-btn">
+                    🔊 تفعيل الأذان التلقائي
+                </button>
+                <div id="adhan-status" class="adhan-status">الأذان متوقف حالياً</div>
             </div>
 
             <!-- جدول مواقيت الصلاة -->
@@ -80,6 +93,7 @@
         </div>
     </div>
 
+    <audio id="adhan-audio" src="adhan.mp3" preload="auto"></audio>
     <script src="script.js"></script>
 </body>
 </html>
