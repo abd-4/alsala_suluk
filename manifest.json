@@ -1,0 +1,20 @@
+{
+  "name": "البكالوريا مع عبدالقادر",
+  "short_name": "Abd _Bac",
+  "start_url": "/Quiz_Bac/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#d97706",
+  "icons": [
+    {
+      "src": "/Quiz_Bac/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/Quiz_Bac/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
